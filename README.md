@@ -5,6 +5,10 @@ Guitar multi-effect plugin for Windows (VST3, CLAP and Standalone) built on JUCE
 Amps and pedals are NAM captures from [TONE3000](https://www.tone3000.com) or stock DSP models,
 cabs are IRs.
 
+![Susurrus: the signal chain on top, a stock reverb pedal in the inspector](docs/images/screenshot.png)
+
+**[Download the installer](https://github.com/asain21m/susurrus/releases/latest)** (Windows 10/11 x64).
+
 *Susurrus* is Latin for "whisper". The project started as VibeFX: that name is still used for
 the data folders (`Documents/VibeFX`, `%APPDATA%/VibeFX`), the CMake target and the plugin IDs,
 so presets, libraries and DAW projects from earlier builds keep working.
