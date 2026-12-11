@@ -2,8 +2,8 @@
 
 Guitar multi-effect plugin for Windows (VST3, CLAP and Standalone) built on JUCE and
 [Neural Amp Modeler](https://github.com/sdatkinson/NeuralAmpModelerCore).
-Amps and pedals are NAM captures from [TONE3000](https://www.tone3000.com) or stock DSP models,
-cabs are IRs.
+Amps come from any NAM capture (with a built-in [TONE3000](https://www.tone3000.com) browser);
+the 55 pedals are Susurrus's own DSP models, and NAM pedal captures work too. Cabs are IRs.
 
 ![Susurrus: the signal chain on top, a stock reverb pedal in the inspector](docs/images/screenshot.png)
 
