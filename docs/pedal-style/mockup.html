@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>VibeFX — макет арт-стиля педалей (ретро-гранж)</title>
+<style>
+  :root { --bg:#120e0b; --panel:#1c1612; --line:#3a2e25; --text:#efe2bd; --dim:#a8977a;
+          --red:#d8352a; --orange:#e5762b; --mustard:#e8b53c; --olive:#a3a245; --ink:#1b140f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { padding:22px 28px 6px; }
+  .logo { font-family:"Segoe Script","Brush Script MT",cursive; font-weight:700; font-size:40px; line-height:1.1;
+          color:var(--red); -webkit-text-stroke:2px var(--text); paint-order:stroke fill;
+          text-shadow:4px 4px 0 var(--ink), 5px 5px 0 #000; margin:0 0 6px; }
+  p.lead { color:var(--dim); margin:0; max-width:920px; }
+  section { padding:12px 28px 20px; }
+  h2 { font:800 13px/1 "Arial Black","Segoe UI",sans-serif; text-transform:uppercase; letter-spacing:.12em;
+       color:var(--mustard); margin:16px 0 10px; }
+  .chain { display:flex; gap:10px; align-items:center; background:var(--panel); border:2px solid var(--ink);
+           box-shadow:4px 4px 0 #000; border-radius:6px; padding:12px 14px; overflow-x:auto; }
+  .chain .arrow { color:var(--dim); font-weight:800; }
+  .tile { width:96px; height:116px; border-radius:6px; background:#2a211b; border:2px solid var(--ink);
+          display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:6px 4px; }
+  .tile.sel { border-color:var(--mustard); box-shadow:3px 3px 0 var(--ink); }
+  .tile span { font:700 10.5px "Segoe UI",sans-serif; color:var(--text); margin-top:4px; white-space:nowrap; }
+  .stage { position:relative; border-radius:6px; padding:30px 26px 20px; background:#0d0a08; border:2px solid var(--ink);
+           overflow:hidden; }
+  .stage > svg.stripes { position:absolute; inset:0; width:100%; height:100%; }
+  .board { position:relative; display:flex; flex-wrap:wrap; gap:30px; align-items:flex-end; justify-content:center; }
+  figure { margin:0; display:flex; flex-direction:column; align-items:center; }
+  figcaption { margin-top:6px; text-align:center; background:var(--ink); padding:4px 10px; border-radius:3px; }
+  figcaption b { display:block; font-size:13px; color:var(--text); }
+  figcaption small { color:var(--dim); font-size:11.5px; }
+  svg .knob { cursor:ns-resize; }
+  .notes { color:var(--dim); max-width:920px; }
+  .notes li { margin:3px 0; }
+</style>
+</head>
+<body>
+<!-- shared filters + patterns -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- worn print: hand-drawn wobble + speckle holes + larger scuffs -->
+    <filter id="distress" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="fine"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" result="coarse"/>
+      <feDisplacementMap in="SourceGraphic" in2="coarse" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="wobble"/>
+      <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -4.95" result="specks"/>
+      <feColorMatrix in="coarse" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -6.9" result="scuffs"/>
+      <feComposite in="specks" in2="scuffs" operator="arithmetic" k2="1" k3="1" result="holes"/>
+      <feComponentTransfer in="holes" result="keep"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+      <feComposite in="wobble" in2="keep" operator="in"/>
+    </filter>
+    <filter id="torn" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="f"/>
+      <feColorMatrix in="f" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -4.9" result="s"/>
+      <feComponentTransfer in="s" result="k"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+      <feComposite in="d" in2="k" operator="in"/>
+    </filter>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#1b140f" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="hatchLight" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#efe2bd" stroke-width="1"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header>
+  <div class="logo">VibeFX Pedals</div>
+  <p class="lead">Ретро-гранж: толстый чернильный контур, плоские винтажные цвета, объём за счёт выдавленной грани
+  корпуса и штриховки в тенях, потёртости и крапинки как у старой печати. Узнаваемость — силуэт корпуса, цвет и
+  раскладка, без логотипов производителей. Ручки крутятся вертикальным перетаскиванием.</p>
+</header>
+
+<section>
+  <h2>Плитки в цепочке</h2>
+  <div class="chain" id="chain"></div>
+</section>
+
+<section>
+  <h2>Инспектор: лицевые панели</h2>
+  <div class="stage">
+    <svg class="stripes" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 600" id="stripes"></svg>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<section class="notes">
+  <h2>Что проверить</h2>
+  <ul>
+    <li>Сила потёртостей: сейчас средняя. Можно сделать чище (лучше читаются подписи) или грязнее.</li>
+    <li>Полосатый фон за педалями: оставить в инспекторе или только в заголовке, чтобы не спорил с педалями.</li>
+    <li>Цвета корпусов сдвинуты в тёплую винтажную гамму, но остаются узнаваемыми (белый DD-3 → кремовый).</li>
+    <li>Раскладки упрощены по памяти; перед отрисовкой в плагине каждую сверяю с фото и мануалом.</li>
+  </ul>
+</section>
+
+<script>
+// ---------- pedal specs (data, mirrors the planned C++ FaceSpec) ----------
+const PEDALS = [
+  { id:"dd3", name:"Compact Digital Delay", based:"Основано на: Boss DD-3", enclosure:"compact",
+    body:"#ece0bf", ink:"#1b140f", title:"DIGITAL DELAY",
+    knobs:[ {l:"E.LEVEL",v:.55},{l:"F.BACK",v:.35},{l:"D.TIME",v:.6},{l:"MODE",v:.5,style:"selector"} ] },
+  { id:"tr2", name:"Compact Tremolo", based:"Основано на: Boss TR-2", enclosure:"compact",
+    body:"#5e9a5a", ink:"#1b140f", title:"TREMOLO",
+    knobs:[ {l:"RATE",v:.5},{l:"WAVE",v:.3},{l:"DEPTH",v:.7} ] },
+  { id:"ce2w", name:"Compact Chorus W", based:"Основано на: Boss CE-2W", enclosure:"compact",
+    body:"#7fb0c4", ink:"#1b140f", title:"CHORUS",
+    knobs:[ {l:"RATE",v:.4},{l:"DEPTH",v:.6} ], toggles:[ {l:"MODE", opts:["STD","C1","VIB"], v:0} ] },
+  { id:"hg", name:"Grail Verb", based:"Основано на: EHX Holy Grail Nano", enclosure:"nano",
+    body:"#cfc6b2", ink:"#b52a22", title:"REVERB",
+    knobs:[ {l:"REVERB",v:.45} ], toggles:[ {l:"", opts:["SPRING","HALL","FLERB"], v:1} ] },
+  { id:"re20", name:"Twin Tape Echo", based:"Основано на: Boss RE-20", enclosure:"twin",
+    body:"#58784f", ink:"#efe2bd", title:"TAPE ECHO", panel:"#1b140f",
+    knobs:[ {l:"MODE",v:.4,style:"selector"},{l:"REPEAT RATE",v:.5},{l:"INTENSITY",v:.45},
+            {l:"ECHO VOL",v:.5},{l:"BASS",v:.5},{l:"TREBLE",v:.5} ] },
+  { id:"tf", name:"Factor Delay", based:"Основано на: Eventide TimeFactor (упрощено)", enclosure:"bigbox",
+    body:"#2b2420", ink:"#efe2bd", title:"DUAL DELAY", display:"VINTAGE 480ms",
+    knobs:[ {l:"MIX",v:.4},{l:"DLY A",v:.5},{l:"DLY B",v:.62},{l:"FBK A",v:.35},{l:"FBK B",v:.4},
+            {l:"X",v:.5},{l:"Y",v:.3},{l:"DEPTH",v:.2},{l:"SPEED",v:.3},{l:"FILTER",v:.7} ],
+    switches:["BANK","PLAY","TAP"] },
+];
+
+const INK = "#1b140f", CREAM = "#efe2bd";
+
+// ---------- helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = f > 0 ? 255 : 0, p = Math.abs(f);
+  r = Math.round(r + (t - r) * p); g = Math.round(g + (t - g) * p); b = Math.round(b + (t - b) * p);
+  return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+let LG = null; // label layer of the pedal being drawn (not distressed)
+function text(parent, x, y, s, size, fill, opts = {}) {
+  if (LG) parent = LG;
+  const t = el("text", { x, y, "font-size":size, fill, "text-anchor":opts.anchor || "middle",
+    "font-family":opts.font || "'Arial Black','Segoe UI Black',Impact,sans-serif", "font-weight":opts.weight || 900,
+    "letter-spacing":opts.ls || ".05em" }, parent);
+  t.textContent = s; return t;
+}
+let uid = 0;
+// Block with ink outline, extruded side (volume) and a hard-edged highlight + hatched shadow inside.
+function slab(g, x, y, w, h, r, fill, opts = {}) {
+  const depth = opts.depth ?? 7;
+  if (depth) el("rect", { x:x + depth * .6, y:y + depth, width:w, height:h, rx:r, fill:INK }, g);   // extrusion
+  el("rect", { x, y, width:w, height:h, rx:r, fill, stroke:INK, "stroke-width":opts.sw ?? 3 }, g);
+  const id = "c" + (uid++);
+  const cp = el("clipPath", { id }, g);
+  el("rect", { x, y, width:w, height:h, rx:r }, cp);
+  const inner = el("g", { "clip-path":`url(#${id})` }, g);
+  // hard highlight band, top-left
+  el("path", { d:`M${x} ${y} H${x + w * .9} L${x + w * .9 - 10} ${y + 7} H${x + 7} V${y + h * .85} L${x} ${y + h * .85 + 10} Z`,
+               fill:CREAM, opacity:opts.hi ?? .35 }, inner);
+  // hatched shadow, right + bottom
+  el("path", { d:`M${x + w} ${y + h * .12} V${y + h} H${x + w * .1} L${x + w * .1 + 12} ${y + h - 10} H${x + w - 10} V${y + h * .12 + 12} Z`,
+               fill:"url(#hatch)", opacity:opts.sh ?? .55 }, inner);
+  return inner;
+}
+
+// ---------- parts ----------
+function knob(g, cx, cy, r, k, ink, labels) {
+  const kg = el("g", { class:"knob" }, g);
+  const sweep = 300, start = -150;
+  if (labels && k.style !== "selector") {
+    for (let i = 0; i <= 10; i++) {
+      const a = (start + sweep * i / 10) * Math.PI / 180, r1 = r + 4, r2 = r + (i % 5 ? 6.5 : 9);
+      el("line", { x1:cx + r1 * Math.sin(a), y1:cy - r1 * Math.cos(a), x2:cx + r2 * Math.sin(a), y2:cy - r2 * Math.cos(a),
+                   stroke:ink, "stroke-width":i % 5 ? 1.4 : 2.2, "stroke-linecap":"round" }, kg);
+    }
+  }
+  el("circle", { cx:cx + 1.5, cy:cy + 4, r, fill:INK }, kg);                                   // extrusion
+  el("circle", { cx, cy, r, fill:"#2c231d", stroke:INK, "stroke-width":2.5 }, kg);               // skirt
+  for (let i = 0; i < 20; i++) {
+    const a = i * 18 * Math.PI / 180;
+    el("line", { x1:cx + (r - 1.5) * Math.sin(a), y1:cy - (r - 1.5) * Math.cos(a), x2:cx + (r - 4) * Math.sin(a),
+                 y2:cy - (r - 4) * Math.cos(a), stroke:"#5b4a3b", "stroke-width":1.3 }, kg);
+  }
+  const cr = r * .64;
+  el("circle", { cx, cy, r:cr, fill:"#3d3129", stroke:INK, "stroke-width":2 }, kg);              // cap
+  el("path", { d:`M${cx - cr * .8} ${cy - cr * .1} A${cr * .8} ${cr * .8} 0 0 1 ${cx + cr * .2} ${cy - cr * .78}`,
+               stroke:CREAM, "stroke-width":2.2, fill:"none", "stroke-linecap":"round", opacity:.75 }, kg); // hard highlight
+  el("path", { d:`M${cx + r * .95} ${cy} A${r * .95} ${r * .95} 0 0 1 ${cx - r * .2} ${cy + r * .93} L${cx} ${cy} Z`,
+               fill:"url(#hatchLight)", opacity:.28 }, kg);                                           // hatch shadow
+  const ptr = el("g", {}, kg);
+  el("line", { x1:cx, y1:cy - r * .1, x2:cx, y2:cy - r + 2, stroke:INK, "stroke-width":4.5, "stroke-linecap":"round" }, ptr);
+  el("line", { x1:cx, y1:cy - r * .1, x2:cx, y2:cy - r + 2, stroke:CREAM, "stroke-width":2.2, "stroke-linecap":"round" }, ptr);
+  const setV = v => { k.v = Math.max(0, Math.min(1, v));
+    ptr.setAttribute("transform", `rotate(${start + sweep * k.v} ${cx} ${cy})`); };
+  setV(k.v);
+  if (labels) {
+    let y0, v0;
+    kg.addEventListener("pointerdown", e => { y0 = e.clientY; v0 = k.v; kg.setPointerCapture(e.pointerId); });
+    kg.addEventListener("pointermove", e => { if (y0 !== undefined) setV(v0 + (y0 - e.clientY) / 150); });
+    kg.addEventListener("pointerup", () => { y0 = undefined; });
+  }
+}
+function lever(g, x, y, opts, v, ink, labels) {
+  el("rect", { x:x - 7 + 1, y:y - 9 + 3, width:14, height:18, rx:3, fill:INK }, g);
+  el("rect", { x:x - 7, y:y - 9, width:14, height:18, rx:3, fill:"#b9ad94", stroke:INK, "stroke-width":2 }, g);
+  el("circle", { cx:x, cy:y, r:4, fill:"#ddd2b6", stroke:INK, "stroke-width":1.5 }, g);
+  const dx = (v - (opts.length - 1) / 2) * 7;
+  el("line", { x1:x, y1:y, x2:x + dx, y2:y - 15, stroke:INK, "stroke-width":5.5, "stroke-linecap":"round" }, g);
+  el("line", { x1:x, y1:y, x2:x + dx, y2:y - 15, stroke:CREAM, "stroke-width":2.6, "stroke-linecap":"round" }, g);
+  if (labels) opts.forEach((o, i) =>
+    text(g, x + (i - (opts.length - 1) / 2) * 32, y + 24, o, 8.5, ink, { weight: i === v ? 900 : 700,
+         font: i === v ? undefined : "'Segoe UI',sans-serif" }));
+}
+function led(g, x, y, on = true) {
+  if (on) el("circle", { cx:x, cy:y, r:9, fill:"#ff5a2a", opacity:.22 }, g);
+  el("circle", { cx:x, cy:y, r:5, fill:on ? "#f0442b" : "#5e2016", stroke:INK, "stroke-width":2 }, g);
+  el("circle", { cx:x - 1.6, cy:y - 1.6, r:1.4, fill:CREAM, opacity:on ? .9 : .4 }, g);
+}
+function stomp(g, x, y, r) {
+  el("circle", { cx:x + 1.5, cy:y + 5, r:r + 1, fill:INK }, g);
+  el("circle", { cx:x, cy:y, r:r, fill:"#a99f8c", stroke:INK, "stroke-width":2.5 }, g);
+  el("circle", { cx:x, cy:y, r:r * .7, fill:"#d9cfb7", stroke:INK, "stroke-width":2 }, g);
+  el("path", { d:`M${x + r * .68} ${y} A${r * .68} ${r * .68} 0 0 1 ${x - r * .3} ${y + r * .6} L${x} ${y} Z`, fill:"url(#hatch)", opacity:.45 }, g);
+  el("path", { d:`M${x - r * .5} ${y - r * .05} A${r * .5} ${r * .5} 0 0 1 ${x + r * .1} ${y - r * .5}`,
+               stroke:"#fff8e6", "stroke-width":2, fill:"none", "stroke-linecap":"round" }, g);
+}
+function jacks(g, w, y) {
+  [-8, w - 1].forEach(x => {
+    el("rect", { x, y, width:9, height:18, rx:2, fill:"#8f846f", stroke:INK, "stroke-width":2 }, g);
+    el("rect", { x:x + 4, y:y + 2, width:4, height:14, fill:"url(#hatch)", opacity:.6 }, g);
+  });
+}
+
+// ---------- enclosures ----------
+function drawPedal(p, labels = true, scale = 1) {
+  const sizes = { compact:[150, 262], nano:[130, 210], twin:[300, 336], bigbox:[360, 250] };
+  const [W, H] = sizes[p.enclosure];
+  const pad = 18;
+  const svg = el("svg", { width:(W + pad * 2) * scale, height:(H + pad * 2) * scale,
+                          viewBox:`${-pad} ${-pad} ${W + pad * 2} ${H + pad * 2}` });
+  const g = el("g", { filter: labels ? "url(#distress)" : "" }, svg);
+  LG = el("g", {}, svg); svg.appendChild(LG); // labels on top, crisp
+  if (labels) jacks(g, W, 62);
+  const ink = p.ink;
+
+  if (p.enclosure === "compact" || p.enclosure === "twin") {
+    const pedals = p.enclosure === "twin" ? 2 : 1;
+    slab(g, 0, 0, W, H, 12, p.body, { depth:9 });
+    const n = p.knobs.length, rows = n > 4 ? 2 : 1, perRow = Math.ceil(n / rows);
+    const kr = rows === 2 ? 12 : (n >= 4 ? 11.5 : 14);
+    const kink = p.panel ? CREAM : ink;
+    // two knob rows (Twin): knob panel, then a title strip with the LED, then the pedals -
+    // labels sit under their knob and never cross a panel edge or the gap between the pedals
+    const panelH = rows === 2 ? 138 : 0;
+    const stripY = 9 + panelH, stripH = rows === 2 ? 30 : 0;
+    const topH = rows === 2 ? stripY + stripH : 96;
+    if (p.panel) slab(g, 9, 9, W - 18, rows === 2 ? panelH - 4 : topH - 14, 5, p.panel, { depth:0, sw:2.5, hi:.08, sh:0 });
+    p.knobs.forEach((k, i) => {
+      const row = Math.floor(i / perRow), col = i % perRow;
+      const cx = W * (col + .5) / perRow, cy = rows === 2 ? 38 + row * 64 : 42;
+      knob(g, cx, cy, kr, k, kink, labels);
+      if (labels) text(g, cx, cy + kr + 20, k.l, 7.5, kink);
+    });
+    if (rows === 2) {
+      led(g, 30, stripY + stripH / 2 - 2, true);
+      if (labels) {
+        text(g, 40, stripY + stripH / 2 + 0.5, "CHECK", 6.5, ink, { anchor:"start" });
+        const ty = stripY + stripH / 2 + 4;
+        text(g, W / 2 + 1.6, ty + 1.6, p.title, 15, shade(p.body, -.4), { ls:".1em" });
+        text(g, W / 2, ty, p.title, 15, ink, { ls:".1em" });
+      }
+    } else {
+      led(g, W / 2, topH - 4, true);
+      if (labels) text(g, W / 2 + 10, topH - 1, "CHECK", 6.5, p.panel ? CREAM : ink, { anchor:"start" });
+    }
+    for (let i = 0; i < pedals; i++) {
+      const px = 9 + i * (W / pedals), pw = W / pedals - 18;
+      slab(g, px, topH + 4, pw, H - topH - 16, 7, shade(p.body, .07), { depth:4, sw:2.5, hi:.3, sh:.45 });
+      el("rect", { x:px + 10, y:H - 50, width:pw - 20, height:26, rx:4, fill:INK }, g);                 // rubber pad
+      for (let s = 0; s < 5; s++)
+        el("line", { x1:px + 16, y1:H - 45 + s * 4.4, x2:px + pw - 16, y2:H - 45 + s * 4.4, stroke:"#4d3f33", "stroke-width":1.6 }, g);
+    }
+    if (labels && rows === 1) {
+      const ty = topH + 48;
+      text(g, W / 2 + 1.6, ty + 1.6, p.title, 13, shade(p.body, -.4), { ls:".1em" });
+      text(g, W / 2, ty, p.title, 13, ink, { ls:".1em" });
+    }
+    if (p.toggles) lever(g, W / 2, topH + 80, p.toggles[0].opts, p.toggles[0].v, ink, labels);
+  }
+
+  if (p.enclosure === "nano") {
+    slab(g, 0, 0, W, H, 10, p.body, { depth:9 });
+    el("rect", { x:10, y:10, width:W - 20, height:H - 20, rx:6, fill:"none", stroke:ink, "stroke-width":3 }, g);
+    el("rect", { x:15, y:15, width:W - 30, height:H - 30, rx:4, fill:"none", stroke:ink, "stroke-width":1.2 }, g);
+    knob(g, W / 2, 50, 20, p.knobs[0], INK, labels);
+    if (labels) text(g, W / 2, 90, p.knobs[0].l, 9.5, ink);
+    lever(g, W / 2, 120, p.toggles[0].opts, p.toggles[0].v, ink, labels);
+    led(g, W - 28, 28, true);
+    if (labels) { text(g, W / 2 + 1.5, 161.5, p.title, 15, INK, { ls:".18em" });
+                  text(g, W / 2, 160, p.title, 15, ink, { ls:".18em" }); }
+    stomp(g, W / 2, H - 32, 13);
+  }
+
+  if (p.enclosure === "bigbox") {
+    slab(g, 0, 0, W, H, 10, p.body, { depth:10, hi:.18, sh:.0 });
+    el("rect", { x:W / 2 - 74, y:12, width:148, height:32, rx:4, fill:"#0d0907", stroke:INK, "stroke-width":2.5 }, g);
+    el("rect", { x:W / 2 - 70, y:16, width:140, height:24, rx:2, fill:"#1d140c" }, g);
+    if (labels) { const t = text(g, W / 2, 33, p.display, 13, "#f3b33d", { weight:700, ls:".12em", font:"Consolas,monospace" });
+                  el("rect", { x:W / 2 - 70, y:16, width:140, height:8, fill:CREAM, opacity:.07 }, g); }
+    p.knobs.forEach((k, i) => {
+      const row = Math.floor(i / 5), col = i % 5;
+      const cx = 36 + col * ((W - 72) / 4), cy = 80 + row * 56;
+      knob(g, cx, cy, 13, k, ink, labels);
+      if (labels) text(g, cx, cy + 29, k.l, 7.5, ink);
+    });
+    p.switches.forEach((s, i) => {
+      const x = W * (i + .5) / 3;
+      led(g, x, H - 64, i === 1);
+      stomp(g, x, H - 32, 15);
+      if (labels) text(g, x + 12, H - 61, s, 7.5, ink, { anchor:"start" });
+    });
+    if (labels) text(g, 18, 34, p.title, 10, "#e8b53c", { anchor:"start", ls:".16em" });
+  }
+  svg.appendChild(LG); LG = null;
+  return svg;
+}
+
+// ---------- background stripes (sunset bands with torn edge) ----------
+(function stripes() {
+  const s = document.getElementById("stripes");
+  const g = el("g", { filter:"url(#torn)", opacity:.8 }, s);
+  const cols = ["#c8402f", "#d86a2c", "#e0a23a", "#9e9d44", "#c8402f"];
+  cols.forEach((c, i) => el("rect", { x:60 + i * 176, y:70, width:178, height:470, fill:c }, g));
+})();
+
+// ---------- page ----------
+const board = document.getElementById("board"), chain = document.getElementById("chain");
+PEDALS.forEach((p, i) => {
+  const f = document.createElement("figure");
+  f.appendChild(drawPedal(p, true, 1));
+  f.insertAdjacentHTML("beforeend", `<figcaption><b>${p.name}</b><small>${p.based}</small></figcaption>`);
+  board.appendChild(f);
+
+  const t = document.createElement("div");
+  t.className = "tile" + (i === 4 ? " sel" : "");
+  t.appendChild(drawPedal(p, false, p.enclosure === "bigbox" || p.enclosure === "twin" ? .22 : .3));
+  t.insertAdjacentHTML("beforeend", `<span>${p.name.split(" ").slice(-2).join(" ")}</span>`);
+  chain.appendChild(t);
+  if (i < PEDALS.length - 1) chain.insertAdjacentHTML("beforeend", `<span class="arrow">→</span>`);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# build output (dev build, static-runtime release build, dev tools)
+build/
+build-*/
+dist/
+*.log
+
+# IDE
+.vs/
+.vscode/
+*.user
+CMakeUserPresets.json
+
+# work-in-progress screenshots of the pedal art (large, not used by the docs)
+docs/pedal-style/progress/
+
+# personal notes
+Susurrus - *.txt
